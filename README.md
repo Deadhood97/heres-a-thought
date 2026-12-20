@@ -22,3 +22,7 @@ Edit timing in `src/episodes/ep001-maths/timing.ts`, colors and margins in `src/
 ## Editorial motion study
 
 The separate `EP001-EditorialStudy` composition is an 11-second silent study of the traffic-to-circuit transformation. Run `npm run render:study` for `renders/ep001-editorial-study.mp4`, or `npm run render:study-stills` for three stills. The earlier `EP001-Proof` and its render command remain available for comparison. Edit the study in `src/episodes/ep001-maths/EditorialStudy.tsx`.
+
+## Motion Canvas experiment
+
+A separate official-starter-based miniature-world experiment lives in [motion-canvas/README.md](motion-canvas/README.md). It has its own built-in editor, FFmpeg export configuration and dependencies; the Remotion studies above remain available.
