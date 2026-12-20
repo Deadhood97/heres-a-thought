@@ -58,6 +58,12 @@ export const EditorialStudy:React.FC=()=>{
    {[{x:320,y:775,angle:29.6},{x:320,y:1025,angle:-29.6}].map((r,i)=><g key={i} opacity={close} transform={`translate(${r.x} ${r.y}) rotate(${r.angle})`}>
     <rect x="-60" y="-20" width="120" height="40" fill={paper}/><path d="M-60 0 H-43 L-34 -14 L-19 14 L-4 -14 L11 14 L26 -14 L42 0 H60" fill="none" stroke={ink} strokeWidth="6" strokeLinejoin="round"/>
    </g>)}
+   {/* Direction arrows preserve the flow interpretation during the morph. */}
+   <g opacity={label} fill={coral}>
+    <path d="M-13 -9 L14 0 L-13 9 Z" transform={`translate(435 ${900-dy*(105/440)}) rotate(${Math.atan2(dy,440)*180/Math.PI})`}/>
+    <path d="M-13 -9 L14 0 L-13 9 Z" transform={`translate(435 ${900+dy*(105/440)}) rotate(${-Math.atan2(dy,440)*180/Math.PI})`}/>
+    <path d="M-13 -9 L14 0 L-13 9 Z" transform="translate(780 900)"/>
+   </g>
    {/* Only units change; positions and numbers stay attached to the same branches. */}
    <g opacity={label} fill={ink} fontSize="38" fontWeight="600" letterSpacing="-1">
     {values.map((v,i)=><g key={i}>
