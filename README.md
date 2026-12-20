@@ -1,6 +1,6 @@
 # Here's a Thought — motion studio
 
-Editable Remotion sources for a short-form visual essay. Pass A is a silent 15-second motion study; this is not the full episode.
+Editable Remotion sources for a short-form visual essay. Pass A is a silent 20-second motion study; this is not the full episode.
 
 ## Run
 
@@ -15,6 +15,6 @@ npm run render:preview
 npm run render:stills
 ```
 
-In Studio select `EP001-Proof`. Preview output is `renders/ep001-proof.mp4` (540 × 960, 30 fps, silent); three PNG frames are beside it. Renders are local and excluded from Git. `npx remotion render src/index.ts EP001-Proof renders/ep001-proof-full.mp4 --codec=h264 --pixel-format=yuv420p` makes a 1080 × 1920 proof, not a completed episode.
+In Studio select `EP001-Proof`. Preview output is `renders/ep001-proof.mp4` (540 × 960, 30 fps, silent); four PNG frames are beside it. Renders are local and excluded from Git. `npx remotion render src/index.ts EP001-Proof renders/ep001-proof-full.mp4 --codec=h264 --pixel-format=yuv420p` makes a 1080 × 1920 proof, not a completed episode.
 
 Edit timing in `src/episodes/ep001-maths/timing.ts`, colors and margins in `src/theme/tokens.ts`, illustration and copy in `Proof.tsx`, and traffic geometry in `traffic.mjs`. Consult the storyboard and sources before changing the scientific message. Remotion's free license covers individuals and small companies subject to its terms; see https://www.remotion.dev/docs/license/pricing.

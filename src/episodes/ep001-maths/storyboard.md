@@ -1,11 +1,11 @@
-# Episode 001 — Pass A proof, concept revision
+# Episode 001 — 20-second motion proof
 
-The point is the portability of mathematical ideas. Traffic and circuits are examples, not the whole thesis.
+The point is the portability of mathematical ideas. Traffic and circuits are examples, not the whole thesis. Motion is designed for a short, vertical social video; this is a silent proof, not a final edit.
 
-- 0–4.8 seconds: individual vehicles moving forward form a backward-moving congestion wave. The kinematic model is illustrative, not measured data.
-- 4.8–6.5 seconds: dissolve from a road to a junction to signal a change of scale. This is a conceptual transition, not a literal zoom through a complete road network.
-- 6.5–8 seconds: a steady traffic junction shows balanced average flow, without net accumulation.
-- 8–10.2 seconds: the same branches transform into wires. Crossfading labels replace cars/minute with amperes and flow balance with Kirchhoff's current law. These are distinct physical quantities and only the mathematical structure is shared.
-- 11.6–15 seconds: replace the numeric example with the broader question: where else could an idea travel?
+- 0–5 seconds: a bold hook, moving vehicles, and a highlighted compression travelling in the opposite direction. This is illustrative kinematics, not measured data.
+- 5–6.5 seconds: shift scale from the road to a network junction. This is a conceptual transition rather than a literal zoom through a complete road system.
+- 6.5–8.4 seconds: moving markers and example average rates show flow balance with no net accumulation.
+- 8.4–10.8 seconds: the same road branches narrow into wires; labels crossfade from cars/min to amperes and conservation to Kirchhoff's current law. The markers are schematic, not individual cars counted at the displayed rates. The quantities and mechanisms differ.
+- 13.4–20 seconds: the shared junction expands into a constellation of fields, asking where else an idea might travel. The fields are possibilities, not claims that these systems are mathematically identical.
 
-This is a short visual test, not the full episode. The creator's full thought is preserved in script.md; a complete narration and broader cross-disciplinary examples await the next pass and approval.
+The creator's complete text is preserved in script.md. The full episode and final narration await review.

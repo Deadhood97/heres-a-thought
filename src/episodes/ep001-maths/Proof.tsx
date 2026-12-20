@@ -4,78 +4,113 @@ import {theme as t} from '../../theme/tokens';
 import {FPS, timing} from './timing';
 import {carX, count, waveCenter} from './traffic.mjs';
 
-const ease = (f:number, a:number, b:number) => interpolate(f,[a,b],[0,1],{extrapolateLeft:'clamp',extrapolateRight:'clamp',easing:Easing.inOut(Easing.cubic)});
-const paths=['M 175 620 L 510 820','M 175 1020 L 510 820','M 510 820 L 880 820'];
-const labelStyle = {fontFamily:t.font, fontSize:28, letterSpacing:2, fontWeight:600} as const;
-const titleStyle = {fontFamily:t.font, fontSize:69, fontWeight:600, letterSpacing:-1.5} as const;
-const Arrow:React.FC<{x1:number;x2:number;y:number;color:string}> = ({x1,x2,y,color}) => {
- const sign=Math.sign(x2-x1);
- return <g stroke={color} strokeWidth="4" fill="none" strokeLinecap="round" strokeLinejoin="round"><line x1={x1} y1={y} x2={x2} y2={y}/><path d={`M ${x2-sign*15} ${y-10} L ${x2} ${y} L ${x2-sign*15} ${y+10}`}/></g>;
+const ease=(f:number,a:number,b:number)=>interpolate(f,[a,b],[0,1],{extrapolateLeft:'clamp',extrapolateRight:'clamp',easing:Easing.inOut(Easing.cubic)});
+const mix=(a:number,b:number,p:number)=>a+(b-a)*p;
+const branches=[{x:160,y:615},{x:160,y:1035},{x:920,y:825}];
+const node={x:520,y:825};
+const paths=branches.map((p,i)=>i===2?`M ${node.x} ${node.y} L ${p.x} ${p.y}`:`M ${p.x} ${p.y} L ${node.x} ${node.y}`);
+const Arrow:React.FC<{x1:number;x2:number;y:number;color:string}> = ({x1,x2,y,color})=>{
+ const direction=Math.sign(x2-x1);
+ return <g stroke={color} strokeWidth="5" fill="none" strokeLinecap="round" strokeLinejoin="round"><path d={`M${x1} ${y}H${x2} M${x2-direction*15} ${y-10}L${x2} ${y}L${x2-direction*15} ${y+10}`}/></g>;
 };
-export const Proof:React.FC = () => {
+export const Proof:React.FC=()=>{
  const f=useCurrentFrame(), s=f/FPS;
- const inFrame=ease(f,0,18), junction=ease(f,timing.junctionIn,timing.junctionFull), morph=ease(f,timing.morphIn,timing.morphOut);
- const wave=waveCenter(s), question=ease(f,timing.questionIn,timing.questionFull);
+ const appear=ease(f,0,15), network=ease(f,timing.networkIn,timing.networkFull);
+ const circuit=ease(f,timing.circuitIn,timing.circuitFull), question=ease(f,timing.questionIn,timing.questionFull);
+ const wave=waveCenter(s), roadShift=network*150;
+ const trafficAlpha=appear*(1-network), networkAlpha=network*(1-question);
+ const number=ease(f,192,220), reveal=ease(f,315,345);
+ const fields=[{x:190,y:1030,label:'CITIES',delay:0},{x:530,y:940,label:'BIOLOGY',delay:8},{x:865,y:1030,label:'COMPUTING',delay:16}];
  return <AbsoluteFill style={{background:t.ink}}>
- <svg viewBox="0 0 1080 1920" width="1080" height="1920" style={{fontFamily:t.font}}>
-  <defs><clipPath id="road"><rect x="96" y="662" width="888" height="172" rx="6"/></clipPath><linearGradient id="wave"><stop stopColor={t.coral} stopOpacity="0"/><stop offset=".5" stopColor={t.coral} stopOpacity=".19"/><stop offset="1" stopColor={t.coral} stopOpacity="0"/></linearGradient></defs>
-  <g opacity={inFrame}>
-   <text x="96" y="130" fill={t.muted} style={{...labelStyle,fontSize:23,letterSpacing:4}}>HERE'S A THOUGHT <tspan fill={t.amber}> / 01</tspan></text>
-   <line x1="96" x2="984" y1="164" y2="164" stroke={t.line} strokeWidth="2"/>
+ <svg width="1080" height="1920" viewBox="0 0 1080 1920" style={{fontFamily:t.font}}>
+  <defs>
+   <clipPath id="lane"><rect x="0" y="702" width="1080" height="175"/></clipPath>
+   <linearGradient id="density"><stop stopColor={t.coral} stopOpacity="0"/><stop offset=".5" stopColor={t.coral} stopOpacity=".28"/><stop offset="1" stopColor={t.coral} stopOpacity="0"/></linearGradient>
+  </defs>
+  <g opacity={appear}>
+   <text x="88" y="132" fill={t.muted} fontSize="24" fontWeight="600" letterSpacing="4">HERE'S A THOUGHT <tspan fill={t.amber}> / 01</tspan></text>
+   <path d="M88 161H992" stroke={t.line} strokeWidth="2"/>
   </g>
-  <g opacity={inFrame*(1-junction)}>
-   <text x="96" y="254" fill={t.amber} style={labelStyle}>01 / TRAFFIC AS FLOW</text>
-   <text x="96" y="355" fill={t.paper} style={titleStyle}>A road can behave</text>
-   <text x="96" y="442" fill={t.paper} style={titleStyle}>like a wave.</text>
-   <text x="96" y="515" fill={t.muted} fontSize="32">Cars travel forward; congestion travels back.</text>
-   <rect x="96" y="662" width="888" height="172" rx="6" fill="#25282A" stroke={t.line} strokeWidth="2"/>
-   <g clipPath="url(#road)">
-    <rect x={wave-190} y="662" width="380" height="172" fill="url(#wave)"/>
-    <line x1="0" y1="748" x2="1080" y2="748" stroke={t.line} strokeWidth="2" strokeDasharray="14 20" opacity=".4"/>
-    {Array.from({length:count},(_,i)=><g key={i} transform={`translate(${carX(i,s)} 748)`}><rect x="-19" y="-16" width="38" height="32" rx="8" fill={i%4===0?t.amber:t.paper}/><rect x="5" y="-11" width="6" height="22" rx="2" fill={t.ink} opacity=".72"/></g>)}
+  {/* Traffic: an overtaking pattern, not a reversed car. */}
+  <g opacity={trafficAlpha} transform={`translate(0 ${-roadShift}) scale(${1+network*.12})`}>
+   <text x="88" y="255" fill={t.amber} fontSize="28" letterSpacing="4" fontWeight="700">A STRANGE THING ABOUT TRAFFIC</text>
+   <text x="88" y="373" fill={t.paper} fontSize="98" fontWeight="800" letterSpacing="-3">THE JAM</text>
+   <g opacity={ease(f,13,31)} transform={`translate(${mix(-32,0,ease(f,13,31))} 0)`}>
+    <text x="88" y="485" fill={t.coral} fontSize="98" fontWeight="800" letterSpacing="-3">MOVES BACK.</text>
    </g>
-   <Arrow x1={120} x2={360} y={913} color={t.paper}/><text x="120" y="968" fill={t.paper} style={labelStyle}>VEHICLE MOTION</text>
-   <Arrow x1={945} x2={705} y={1080} color={t.coral}/><text x="705" y="1135" fill={t.coral} style={labelStyle}>SLOW REGION</text>
-   <line x1="96" x2="984" y1="1260" y2="1260" stroke={t.line} strokeWidth="2"/>
-   <text x="96" y="1326" fill={t.paper} fontSize="35">Local spacing decreases.</text>
-   <text x="96" y="1382" fill={t.muted} fontSize="30">The pattern travels upstream.</text>
-   <text x="96" y="1485" fill={t.muted} fontSize="25">ILLUSTRATIVE KINEMATICS · NOT MEASURED DATA</text>
+   <text x="90" y="554" fill={t.muted} fontSize="31">Even as every car moves forward.</text>
+   <rect x="0" y="702" width="1080" height="175" fill="#2D3030"/>
+   <g clipPath="url(#lane)">
+    <rect x={wave-210} y="702" width="420" height="175" fill="url(#density)"/>
+    <path d="M0 790H1080" stroke={t.line} strokeWidth="2" strokeDasharray="18 22"/>
+    {Array.from({length:count},(_,i)=><g key={i} transform={`translate(${carX(i,s)} 790)`}><rect x="-19" y="-16" width="38" height="32" rx="7" fill={i%4===0?t.amber:t.paper}/><rect x="5" y="-11" width="6" height="22" rx="2" fill={t.ink} opacity=".65"/></g>)}
+   </g>
+   <g opacity={ease(f,33,55)}>
+    <Arrow x1={120} x2={400} y={982} color={t.paper}/><text x="120" y="1034" fill={t.paper} fontSize="28" fontWeight="700" letterSpacing="2">CARS</text>
+    <g transform={`translate(${wave-650} 0)`}><Arrow x1={930} x2={650} y={1132} color={t.coral}/><text x="650" y="1185" fill={t.coral} fontSize="28" fontWeight="700" letterSpacing="2">SLOW REGION</text></g>
+   </g>
+   <text x="88" y="1438" fill={t.muted} fontSize="25">ILLUSTRATIVE MOTION · NOT MEASURED DATA</text>
   </g>
-  <g opacity={junction}>
-   <text x="96" y="254" fill={t.amber} style={labelStyle}>02 / A SHARED STRUCTURE</text>
-   <g opacity={1-morph}>
-    <text x="96" y="355" fill={t.paper} style={titleStyle}>Change the scale.</text>
-    <text x="96" y="442" fill={t.paper} style={titleStyle}>See a network.</text>
-    <text x="96" y="515" fill={t.muted} fontSize="32">At a junction, flow can balance.</text>
+  {/* The road branches stay in place as their rendering becomes circuit wires. */}
+  <g opacity={networkAlpha} transform={`translate(0 ${mix(100,0,network)}) scale(${mix(.92,1,network)})`}>
+   <g opacity={1-circuit} transform={`translate(0 ${circuit*-28})`}>
+    <text x="88" y="258" fill={t.amber} fontSize="28" fontWeight="700" letterSpacing="4">NOW CHANGE THE SCALE</text>
+    <text x="88" y="374" fill={t.paper} fontSize="90" fontWeight="800" letterSpacing="-3">A NETWORK.</text>
+    <text x="88" y="446" fill={t.muted} fontSize="33">At a junction, flow has to balance*</text>
    </g>
-   <g opacity={morph}>
-    <text x="96" y="355" fill={t.paper} style={titleStyle}>Change the field.</text>
-    <text x="96" y="442" fill={t.paper} style={titleStyle}>See the same idea.</text>
-    <text x="96" y="515" fill={t.muted} fontSize="32">Different systems. A shared structure.</text>
+   <g opacity={circuit} transform={`translate(0 ${(1-circuit)*45})`}>
+    <text x="88" y="258" fill={t.amber} fontSize="28" fontWeight="700" letterSpacing="4">NOW CHANGE THE FIELD</text>
+    <text x="88" y="373" fill={t.paper} fontSize="88" fontWeight="800" letterSpacing="-3">SAME IDEA.</text>
+    <text x="88" y="476" fill={t.coral} fontSize="74" fontWeight="800" letterSpacing="-2">NEW SYSTEM.</text>
+    <text x="88" y="538" fill={t.muted} fontSize="31">Different physics. A shared structure.</text>
    </g>
-   <g>
-    {paths.map((d,i)=><g key={d}><path d={d} fill="none" stroke={t.road} strokeWidth={70-58*morph} strokeLinecap="round" strokeLinejoin="round"/><path d={d} fill="none" stroke={t.muted} opacity={(1-morph)*.8} strokeWidth="3" strokeDasharray="12 20"/><path d={d} fill="none" stroke={t.amber} opacity={morph} strokeWidth="6" strokeLinecap="round"/></g>)}
-    <circle cx="510" cy="820" r={8+5*morph} fill={t.paper}/>
-    <path d="M323 700 l26 4 -13 22z M323 940 l13 -26 13 22z M727 807 l24 13 -24 13z" fill={t.amber}/>
+   {paths.map((d,i)=><g key={d}>
+    <path d={d} fill="none" stroke={t.road} strokeWidth={mix(80,11,circuit)} strokeLinecap="round" strokeLinejoin="round"/>
+    <path d={d} fill="none" stroke={t.muted} strokeWidth="3" strokeDasharray="14 22" opacity={(1-circuit)*.7}/>
+    <path d={d} fill="none" stroke={t.amber} strokeWidth="7" opacity={circuit} strokeLinecap="round"/>
+    {Array.from({length:3},(_,j)=>{
+      const phase=((s*.30+j/3+i*.09)%1+1)%1;
+      const from=i===2?node:branches[i], to=i===2?branches[i]:node;
+      const x=mix(from.x,to.x,phase), y=mix(from.y,to.y,phase);
+      return <circle key={j} cx={x} cy={y} r={mix(8,6,circuit)} fill={i===1?t.coral:t.paper} opacity={.9}/>;
+    })}
+   </g>)}
+   <circle cx={node.x} cy={node.y} r={mix(12,18,circuit)} fill={t.amber}/>
+   <circle cx={node.x} cy={node.y} r={mix(30,52,circuit)} fill="none" stroke={t.amber} strokeWidth="3" opacity={.15+.15*Math.sin(s*3)}/>
+   <g opacity={number}>
+    <g opacity={1-circuit} fill={t.paper} fontSize="30" fontWeight="700"><text x="92" y="568">2 cars/min</text><text x="92" y="1135">1 car/min</text><text x="764" y="760">3 cars/min</text></g>
+    <g opacity={circuit} fill={t.paper} fontSize="33" fontWeight="700"><text x="92" y="568">2 A</text><text x="92" y="1135">1 A</text><text x="805" y="760">3 A</text></g>
    </g>
-   <g fill={t.paper} fontSize="35" fontWeight="600">
-    <g opacity={1-morph}><text x="112" y="571">2 cars/min</text><text x="112" y="1112">1 car/min</text><text x="755" y="764">3 cars/min</text></g>
-    <g opacity={morph}><text x="112" y="571">2 A</text><text x="112" y="1112">1 A</text><text x="755" y="764">3 A</text></g>
+   <path d="M88 1234H992" stroke={t.line} strokeWidth="2"/>
+   <g opacity={1-circuit}>
+    <text x="88" y="1324" fill={t.paper} fontSize="58" fontWeight="700">FLOW IN = FLOW OUT</text>
+    <text x="88" y="1394" fill={t.muted} fontSize="28">*Steady flow, no net buildup</text>
    </g>
-   <line x1="96" x2="984" y1="1210" y2="1210" stroke={t.line} strokeWidth="2"/>
-   <g opacity={1-question}><g opacity={1-morph}><text x="96" y="1290" fill={t.amber} fontSize="42">q<tspan baselineShift="sub" fontSize="26">in</tspan> = q<tspan baselineShift="sub" fontSize="26">out</tspan></text></g>
-   <g opacity={morph}><text x="96" y="1290" fill={t.amber} fontSize="42">Σ I<tspan baselineShift="sub" fontSize="26">in</tspan> = Σ I<tspan baselineShift="sub" fontSize="26">out</tspan></text></g>
-   <text x="96" y="1380" fill={t.paper} fontSize="64" fontWeight="600">2 <tspan fill={t.muted}>+</tspan> 1 <tspan fill={t.muted}>=</tspan> 3</text>
-   <g opacity={1-morph}><text x="96" y="1448" fill={t.muted} fontSize="30">cars/min · steady flow, no net buildup</text></g>
-   <g opacity={morph}><text x="96" y="1448" fill={t.muted} fontSize="30">amperes · Kirchhoff's current law</text></g>
-   <text x="96" y="1530" fill={t.muted} fontSize="25">ILLUSTRATIVE RATES · DIFFERENT QUANTITIES</text></g>
-   <g opacity={question}>
-    <text x="96" y="1310" fill={t.amber} fontSize="27" fontWeight="600" letterSpacing="3">THE BIGGER QUESTION</text>
-    <text x="96" y="1400" fill={t.paper} fontSize="55" fontWeight="600">Where else could</text>
-    <text x="96" y="1472" fill={t.paper} fontSize="55" fontWeight="600">an idea travel?</text>
+   <g opacity={circuit}>
+    <text x="88" y="1324" fill={t.paper} fontSize="58" fontWeight="700">Σ I<tspan baselineShift="sub" fontSize="30">in</tspan> = Σ I<tspan baselineShift="sub" fontSize="30">out</tspan></text>
+    <text x="88" y="1394" fill={t.muted} fontSize="28">Kirchhoff's current law</text>
    </g>
+   <text x="88" y="1498" fill={t.muted} fontSize="24">ILLUSTRATIVE RATES · DIFFERENT QUANTITIES</text>
   </g>
-  <text x="96" y="1780" fill={t.muted} fontSize="23" letterSpacing="2">MOTION STUDY <tspan fill={t.amber}>—</tspan> 15 SEC</text>
+  {/* Expand the shared node into possible destinations for an idea. */}
+  <g opacity={question}>
+   <text x="88" y="255" fill={t.amber} fontSize="28" fontWeight="700" letterSpacing="4">THE BIGGER QUESTION</text>
+   <text x={mix(130,88,question)} y="370" fill={t.paper} fontSize="76" fontWeight="800" letterSpacing="-2">WHERE ELSE</text>
+   <text x={mix(160,88,question)} y="466" fill={t.paper} fontSize="76" fontWeight="800" letterSpacing="-2">CAN AN IDEA</text>
+   <text x={mix(190,88,question)} y="562" fill={t.coral} fontSize="76" fontWeight="800" letterSpacing="-2">TRAVEL?</text>
+   <circle cx="530" cy="740" r={mix(15,25,reveal)} fill={t.amber}/>
+   {fields.map((field,i)=>{
+    const p=ease(f,410+field.delay,445+field.delay), r=mix(8,69,p);
+    return <g key={field.label} opacity={p}>
+     <path d={`M530 740 L${field.x} ${field.y}`} fill="none" stroke={t.line} strokeWidth="4" strokeDasharray="8 13"/>
+     <circle cx={field.x} cy={field.y} r={r} fill="#2D3030" stroke={i===1?t.coral:t.amber} strokeWidth="4"/>
+     <circle cx={field.x} cy={field.y} r="8" fill={i===1?t.coral:t.amber}/>
+     <text x={field.x} y={field.y+118} fill={t.paper} fontSize="25" fontWeight="700" textAnchor="middle" letterSpacing="2">{field.label}</text>
+    </g>;
+   })}
+   <text x="88" y="1435" fill={t.muted} fontSize="33">Different worlds. Unexpected connections.</text>
+  </g>
+  <text x="88" y="1780" fill={t.muted} fontSize="23" letterSpacing="2">MOTION STUDY <tspan fill={t.amber}>—</tspan> 20 SEC</text>
  </svg>
  </AbsoluteFill>;
 };
