@@ -2,7 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Easing, interpolate, useCurrentFrame} from 'remotion';
 import {theme as t} from '../../theme/tokens';
 import {FPS, timing} from './timing';
-import {carX, count, waveCenter} from './traffic.mjs';
+import {carX, count, waveCenter, densitySample} from './traffic.mjs';
 
 const ease=(f:number,a:number,b:number)=>interpolate(f,[a,b],[0,1],{extrapolateLeft:'clamp',extrapolateRight:'clamp',easing:Easing.inOut(Easing.cubic)});
 const mix=(a:number,b:number,p:number)=>a+(b-a)*p;
@@ -18,6 +18,11 @@ export const Proof:React.FC=()=>{
  const appear=ease(f,0,15), network=ease(f,timing.networkIn,timing.networkFull);
  const circuit=ease(f,timing.circuitIn,timing.circuitFull), question=ease(f,timing.questionIn,timing.questionFull);
  const wave=waveCenter(s), roadShift=network*150;
+ // The plotted curve is derived from the same coordinate map as the cars.
+ const densityPath=Array.from({length:151},(_,i)=>{
+  const point=densitySample(-150+i*10,s);
+  return `${i?'L':'M'}${point.x.toFixed(1)} ${(1435-(point.relativeDensity-1)*160).toFixed(1)}`;
+ }).join(' ');
  const trafficAlpha=appear*(1-network), networkAlpha=network*(1-question);
  const number=ease(f,192,220), reveal=ease(f,315,345);
  const fields=[{x:190,y:1030,label:'CITIES',delay:0},{x:530,y:940,label:'BIOLOGY',delay:8},{x:865,y:1030,label:'COMPUTING',delay:16}];
@@ -25,6 +30,7 @@ export const Proof:React.FC=()=>{
  <svg width="1080" height="1920" viewBox="0 0 1080 1920" style={{fontFamily:t.font}}>
   <defs>
    <clipPath id="lane"><rect x="0" y="702" width="1080" height="175"/></clipPath>
+   <clipPath id="densityPlot"><rect x="88" y="1240" width="904" height="220"/></clipPath>
    <linearGradient id="density"><stop stopColor={t.coral} stopOpacity="0"/><stop offset=".5" stopColor={t.coral} stopOpacity=".28"/><stop offset="1" stopColor={t.coral} stopOpacity="0"/></linearGradient>
   </defs>
   <g opacity={appear}>
@@ -49,7 +55,16 @@ export const Proof:React.FC=()=>{
     <Arrow x1={120} x2={400} y={982} color={t.paper}/><text x="120" y="1034" fill={t.paper} fontSize="28" fontWeight="700" letterSpacing="2">CARS</text>
     <g transform={`translate(${wave-650} 0)`}><Arrow x1={930} x2={650} y={1132} color={t.coral}/><text x="650" y="1185" fill={t.coral} fontSize="28" fontWeight="700" letterSpacing="2">SLOW REGION</text></g>
    </g>
-   <text x="88" y="1438" fill={t.muted} fontSize="25">ILLUSTRATIVE MOTION · NOT MEASURED DATA</text>
+   <g opacity={ease(f,40,65)}>
+    <text x="88" y="1244" fill={t.muted} fontSize="25" fontWeight="700" letterSpacing="2">THE WAVE: RELATIVE DENSITY</text>
+    <path d="M88 1435H992" stroke={t.line} strokeWidth="3"/>
+    <g clipPath="url(#densityPlot)">
+     <path d={`${densityPath} L 1350 1435 L -150 1435 Z`} fill={t.coral} opacity=".15"/>
+     <path d={densityPath} fill="none" stroke={t.coral} strokeWidth="6" strokeLinejoin="round"/>
+     <path d={`M${wave} 1272 V1435`} fill="none" stroke={t.coral} opacity=".45" strokeWidth="2" strokeDasharray="8 10"/>
+    </g>
+    <text x="88" y="1510" fill={t.muted} fontSize="24">MODEL ILLUSTRATION · NOT MEASURED DATA</text>
+   </g>
   </g>
   {/* The road branches stay in place as their rendering becomes circuit wires. */}
   <g opacity={networkAlpha} transform={`translate(0 ${mix(100,0,network)}) scale(${mix(.92,1,network)})`}>
@@ -59,9 +74,9 @@ export const Proof:React.FC=()=>{
     <text x="88" y="446" fill={t.muted} fontSize="33">At a junction, flow has to balance*</text>
    </g>
    <g opacity={circuit} transform={`translate(0 ${(1-circuit)*45})`}>
-    <text x="88" y="258" fill={t.amber} fontSize="28" fontWeight="700" letterSpacing="4">NOW CHANGE THE FIELD</text>
-    <text x="88" y="373" fill={t.paper} fontSize="88" fontWeight="800" letterSpacing="-3">SAME IDEA.</text>
-    <text x="88" y="476" fill={t.coral} fontSize="74" fontWeight="800" letterSpacing="-2">NEW SYSTEM.</text>
+    <text x="88" y="258" fill={t.amber} fontSize="28" fontWeight="700" letterSpacing="4">SAME STRUCTURE · NEW FIELD</text>
+    <text x="88" y="373" fill={t.paper} fontSize="88" fontWeight="800" letterSpacing="-3">ELECTRIC</text>
+    <text x="88" y="476" fill={t.coral} fontSize="74" fontWeight="800" letterSpacing="-2">CIRCUIT.</text>
     <text x="88" y="538" fill={t.muted} fontSize="31">Different physics. A shared structure.</text>
    </g>
    {paths.map((d,i)=><g key={d}>
@@ -74,6 +89,17 @@ export const Proof:React.FC=()=>{
       const x=mix(from.x,to.x,phase), y=mix(from.y,to.y,phase);
       return <circle key={j} cx={x} cy={y} r={mix(8,6,circuit)} fill={i===1?t.coral:t.paper} opacity={.9}/>;
     })}
+   </g>)}
+   {/* A real closed DC topology: parallel branches recombine, then return through a source. */}
+   <g opacity={circuit} stroke={t.amber} strokeWidth="7" fill="none" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M160 615 V1035 M160 825 H100 V1170 H480 M510 1170 H920 V825"/>
+    <path d="M480 1133 V1207 M510 1146 V1194" stroke={t.paper}/>
+    <circle cx="160" cy="825" r="9" fill={t.amber}/>
+   </g>
+   <g opacity={circuit} fill={t.paper} fontSize="25" fontWeight="700"><text x="450" y="1126">+</text><text x="518" y="1126">−</text></g>
+   {[{x:335,y:717,angle:30.26},{x:335,y:933,angle:-30.26}].map((resistor,i)=><g key={i} opacity={circuit} transform={`translate(${resistor.x} ${resistor.y}) rotate(${resistor.angle})`}>
+    <rect x="-58" y="-20" width="116" height="40" fill={t.ink}/>
+    <path d="M-58 0 H-42 L-33 -14 L-18 14 L-3 -14 L12 14 L27 -14 L42 0 H58" stroke={t.amber} strokeWidth="6" fill="none" strokeLinejoin="round"/>
    </g>)}
    <circle cx={node.x} cy={node.y} r={mix(12,18,circuit)} fill={t.amber}/>
    <circle cx={node.x} cy={node.y} r={mix(30,52,circuit)} fill="none" stroke={t.amber} strokeWidth="3" opacity={.15+.15*Math.sin(s*3)}/>
