@@ -1,8 +1,9 @@
-// An illustrative kinematic compression, not measured traffic data.
-// A travelling monotone map keeps every vehicle moving and ordered.
-export const carLength = 26;
-export const count = 50;
+// Stylized kinematic wave, not measured traffic. The derivative of this
+// monotone mapping is positive: vehicles never reverse or change order.
+export const carLength = 38;
+export const count = 32;
+export const waveCenter = (seconds) => 750 - 25 * seconds;
 export function carX(i, seconds) {
-  const s = -280 + i * 38 + 45 * seconds;
-  return s - 110 / (1 + Math.exp(-(s + 20 * seconds - 610) / 110));
+  const s = -500 + i * 85 + 70 * seconds;
+  return s - 300 / (1 + Math.exp(-(s + 25 * seconds - 900) / 160));
 }

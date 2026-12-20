@@ -12,3 +12,4 @@ Near-black, warm paper, amber and coral; calm editorial movement; 9:16, 30 fps. 
 
 ## Production log
 - Pass A: original vector diagrams, silent motion proof, deterministic illustrative trajectories. The traffic compression is a kinematic illustration, not a calibrated simulation. The steady-flow numbers demonstrate structural similarity, not an equality between cars and amperes. Review before building further. Time not measured.
+- Pass A revision: enlarged vehicles and made compression more distinct; used eased, overlapping transitions and crossfaded the junction's labels and conservation equations. The traffic wave is a designed kinematic example, not a fitted shock-wave model. The circuit mapping represents the common flow-balance structure only. Time not measured.

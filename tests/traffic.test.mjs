@@ -8,3 +8,9 @@ test('illustrative trajectories move forward and preserve clearance for the whol
     if (i) assert.ok(x-carX(i-1,f/30)>carLength, `overlap at ${f}, ${i}`);
   }
 });
+test('compression center travels upstream and spacing contracts there', async () => {
+  const {waveCenter} = await import('../src/episodes/ep001-maths/traffic.mjs');
+  assert.ok(waveCenter(6) < waveCenter(0));
+  const gaps = Array.from({length: count-1}, (_, i) => carX(i+1, 3)-carX(i, 3));
+  assert.ok(Math.min(...gaps) < 0.6 * Math.max(...gaps));
+});
