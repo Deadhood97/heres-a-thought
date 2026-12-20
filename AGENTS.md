@@ -1,0 +1,3 @@
+# Project rules
+
+This is a creator-led, code-first video studio, not an application. Preserve creative flexibility: keep scenes editable, timing named and visual components parameterized. Prefer original geometry and cleared assets, with provenance in episode sources. Verify scientific claims and distinguish illustration from measured data. Do not invent anecdotes or voices. Never publish, upload, or add unapproved audio. Obtain the creator's feedback at each production gate. Keep the repository private; never commit secrets, generated renders, recordings, or large media. Run relevant tests and report actual results.

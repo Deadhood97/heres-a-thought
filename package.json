@@ -1,0 +1,15 @@
+{
+  "name": "heres-a-thought",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {"node": ">=24 <25"},
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs",
+    "render:preview": "remotion render src/index.ts EP001-Proof renders/ep001-proof.mp4 --scale=0.5 --codec=h264 --pixel-format=yuv420p --concurrency=2",
+    "render:stills": "remotion still src/index.ts EP001-Proof renders/traffic.png --frame=100 --scale=0.5 && remotion still src/index.ts EP001-Proof renders/junction.png --frame=285 --scale=0.5 && remotion still src/index.ts EP001-Proof renders/circuit.png --frame=415 --scale=0.5"
+  },
+  "dependencies": {"@remotion/cli": "4.0.550", "react": "19.2.3", "react-dom": "19.2.3", "remotion": "4.0.550"},
+  "devDependencies": {"@types/react": "19.2.7", "@types/react-dom": "19.2.3", "typescript": "5.9.3"}
+}

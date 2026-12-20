@@ -1,0 +1,14 @@
+# Here's a Thought
+
+A faceless short-form visual essay series. The first episode explores a shared conservation structure in road traffic and electrical circuits. Build the studio through actual episodes, not a custom editing application.
+
+## Production gates
+- Pass A: 15-second silent motion study, traffic and junction/circuit reveal; review the look, timing and accuracy.
+- Pass B: full ~48-second animatic and proposed script; creator approves script and visuals.
+- Pass C: approved narration, optional licensed audio and final master; no publishing without direction.
+
+## Creative defaults
+Near-black, warm paper, amber and coral; calm editorial movement; 9:16, 30 fps. Margins are design defaults, not platform specifications. Each episode may depart from this direction. Source scenes, timing and tokens are the editing surface.
+
+## Production log
+- Pass A: original vector diagrams, silent motion proof, deterministic illustrative trajectories. The traffic compression is a kinematic illustration, not a calibrated simulation. The steady-flow numbers demonstrate structural similarity, not an equality between cars and amperes. Review before building further. Time not measured.
